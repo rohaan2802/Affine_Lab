@@ -21,10 +21,9 @@ $("theme").onclick = () => {
   } catch (_) {}
 };
 const compactNav = matchMedia("(max-width: 1180px)");
-document.querySelectorAll("#demo [role='tabpanel'] pre").forEach((block) => {
+document.querySelectorAll("#demo [role='tabpanel'] pre, #source > pre, #reference-troubleshooting > pre").forEach((block) => {
   const setupLines = block.textContent.split(/\r?\n/).map((line) => line.trim())
-    .filter((line) => /^(?:(?:py -3|python3?|python3\.12) -m venv \.venv|\.\\\.venv\\Scripts\\Activate\.ps1|(?:source|\.) \.venv\/bin\/activate)$/.test(line));
-  if (!setupLines.length) return;
+    .filter((line) => /^(?:(?:py -3|python3?|python3\.12) -m venv \.venv(?:-wsl)?|\.\\\.venv\\Scripts\\Activate\.ps1|(?:source|\.) \.venv(?:-wsl)?\/bin\/activate)$/.test(line));
   const commandBox = document.createElement("div");
   commandBox.className = "setup-command-box";
   const toolbar = document.createElement("div");
@@ -32,15 +31,17 @@ document.querySelectorAll("#demo [role='tabpanel'] pre").forEach((block) => {
   const label = document.createElement("span");
   label.className = "setup-copy-label";
   label.textContent = "Commands";
+  toolbar.append(label);
+  block.before(commandBox);
+  commandBox.append(toolbar, block);
+  if (!setupLines.length) return;
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "Copy";
   button.setAttribute("aria-label", "Copy environment setup");
   const status = document.createElement("span");
   status.setAttribute("role", "status");
-  toolbar.append(label, status, button);
-  block.before(commandBox);
-  commandBox.append(toolbar, block);
+  toolbar.append(status, button);
   let resetFeedback;
   button.addEventListener("click", async () => {
     const commands = setupLines.join("\n");

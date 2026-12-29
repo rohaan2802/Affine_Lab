@@ -1077,15 +1077,16 @@ body:has(#viewer[open]) {
   overscroll-behavior: contain;
 }
 
-#demo .setup-command-box {
+#main .setup-command-box {
   min-width: 0;
+  margin-block: clamp(.9rem, 2vw, 1.35rem);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: .8rem;
   background: var(--surface);
 }
 
-#demo .setup-command-box pre {
+#main .setup-command-box pre {
   margin: 0;
   border: 0;
   border-radius: 0;

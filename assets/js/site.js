@@ -251,15 +251,38 @@ $("viewer").addEventListener("keydown", (e) => {
 $("stage").addEventListener(
   "touchstart",
   (e) => {
-    if (!$("stage").classList.contains("zoomed"))
-      swipeStart = e.changedTouches[0].clientX;
+    swipeStart = $("stage").classList.contains("zoomed") || e.touches.length !== 1
+      ? null
+      : e.changedTouches[0].clientX;
   },
   { passive: true },
 );
+const viewerStage = $("stage");
+let panStart = null;
+viewerStage.addEventListener("pointerdown", (event) => {
+  if (!viewerStage.classList.contains("zoomed") || !event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  panStart = {
+    id: event.pointerId,
+    x: event.clientX + viewerStage.scrollLeft,
+    y: event.clientY + viewerStage.scrollTop,
+  };
+  viewerStage.setPointerCapture(event.pointerId);
+});
+viewerStage.addEventListener("pointermove", (event) => {
+  if (!panStart || event.pointerId !== panStart.id) return;
+  viewerStage.scrollLeft = panStart.x - event.clientX;
+  viewerStage.scrollTop = panStart.y - event.clientY;
+});
+for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  viewerStage.addEventListener(eventName, (event) => {
+    if (panStart && event.pointerId === panStart.id) panStart = null;
+  });
+}
 $("stage").addEventListener(
   "touchend",
   (e) => {
-    if (swipeStart !== null) {
+    if (swipeStart !== null && !$("stage").classList.contains("zoomed")) {
       const distance = e.changedTouches[0].clientX - swipeStart;
       if (Math.abs(distance) > 55) step(distance < 0 ? 1 : -1);
     }

@@ -1077,6 +1077,15 @@ body:has(#viewer[open]) {
   overscroll-behavior: contain;
 }
 
+#viewer #stage.zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+
+#viewer #stage.zoomed:active {
+  cursor: grabbing;
+}
+
 #main .setup-command-box {
   min-width: 0;
   margin-block: clamp(.9rem, 2vw, 1.35rem);

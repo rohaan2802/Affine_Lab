@@ -985,6 +985,267 @@ nav a.active {
 #author {
   scroll-margin-top: 100px;
 }
+
+.hero > .eyebrow {
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+}
+
+main > section:not(.hero) > .eyebrow {
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+}
+
+html {
+  scroll-padding-top: calc(var(--affine-header-height, 76px) + 16px);
+}
+
+footer#author {
+  scroll-margin-top: 0;
+}
+
+#main > .contents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 36rem;
+}
+
+#main > .contents a {
+  width: 100%;
+}
+
+#reference .reference-block {
+  min-inline-size: 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+#reference .reference-block h3 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+}
+
+#reference .reference-block:focus-within {
+  border-color: var(--accent);
+}
+
+#reference .reference-block + .reference-block {
+  margin-block-start: clamp(1rem, 2vw, 1.6rem);
+}
+
+#reference .reference-links {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .75rem;
+  margin-block-end: 1.5rem;
+}
+
+#reference .reference-links a {
+  display: grid;
+  align-content: center;
+  min-height: 3.25rem;
+  padding: .65rem .85rem;
+  font-size: .95rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #reference .reference-block:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+}
+
+#source .batch-downloads {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  padding: 0;
+  list-style: none;
+}
+
+html:has(#viewer[open]),
+body:has(#viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#viewer[open],
+#viewer #stage {
+  overscroll-behavior: contain;
+}
+
+#demo .setup-command-box {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--surface);
+}
+
+#demo .setup-command-box pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.setup-copy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem .5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+#demo .setup-copy-toolbar button {
+  min-height: 2.25rem;
+  padding: .3rem .75rem;
+  border-radius: .45rem;
+  font-size: .95rem;
+  line-height: 1.2;
+}
+
+.setup-copy-label {
+  margin-inline-end: auto;
+  font-size: 1.075rem;
+  font-weight: 700;
+}
+
+.setup-copy-toolbar span:empty { display: none; }
+.setup-copy-buffer { position: fixed; inset: 0 auto auto -9999px; }
+
+#backtop {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  transition: transform 180ms ease, box-shadow 180ms ease,
+    background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+#backtop:not([hidden]) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  animation: backtop-enter 210ms ease-out;
+}
+
+#backtop svg {
+  display: block;
+  width: 31px;
+  height: 31px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms ease;
+}
+
+#backtop:hover,
+#backtop:focus-visible,
+#backtop.is-activated {
+  background-color: var(--accent-ink);
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 7px 24px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+#backtop:active {
+  transform: scale(.94);
+}
+
+#backtop:hover svg,
+#backtop:focus-visible svg {
+  animation: backtop-arrow-lift 420ms ease-out;
+}
+
+#backtop:active svg {
+  animation: none;
+  transform: translateY(-3px) scale(.9);
+}
+
+#backtop.is-activated svg {
+  animation: backtop-arrow-tap 420ms ease-out;
+}
+
+@keyframes backtop-arrow-tap {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-6px) scale(1.08); }
+}
+
+@keyframes backtop-arrow-lift {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-5px); }
+}
+
+@keyframes backtop-enter {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0; }
+}
+
+@media (max-width: 1180px) {
+  html { scroll-behavior: auto; }
+  html:has(#nav.open) { overflow: hidden; }
+  header:has(#nav) { position: sticky; top: 0; }
+  header #nav.open {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    height: calc(100vh - var(--affine-header-height, 76px));
+    height: calc(100dvh - var(--affine-header-height, 76px));
+    max-height: none;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  header #nav a { flex: 0 0 auto; white-space: normal; }
+  header #nav a:not(.active):hover { background: transparent; color: var(--ink); }
+}
+
+@media (max-width: 760px) {
+  #reference .reference-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #overview .links { overflow: visible; }
+  #overview .links table { width: 100%; min-width: 0; table-layout: fixed; }
+  #overview .links :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
+  #overview .links :is(th, td):first-child { width: 38%; }
+
+  #inside > .grid3 {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 22rem);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: .25rem .85rem;
+    scroll-snap-type: x proximity;
+  }
+  #inside > .grid3 > .card { scroll-snap-align: start; }
+  #inside > .flow { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  #inside > .flow > * { flex: none; }
+  #backtop { width: 54px; height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #backtop:not([hidden]),
+  #backtop:is(:hover, :focus-visible, :active, .is-activated) svg { animation: none; }
+  #backtop,
+  #backtop svg,
+  #reference .reference-block { transition: none; }
+  #reference .reference-block:hover { transform: none; }
+}
+
 @media (max-width: 1180px) {
   .menu {
     display: inline-grid;

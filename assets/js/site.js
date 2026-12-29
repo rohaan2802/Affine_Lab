@@ -7,18 +7,65 @@ function theme(value) {
     "aria-label",
     value === "dark" ? "Switch to light theme" : "Switch to dark theme",
   );
-  try {
-    localStorage.setItem("affine-portfolio-theme", value);
-  } catch (_) {}
 }
 let saved;
 try {
-  saved = localStorage.getItem("affine-portfolio-theme");
+  saved = localStorage.getItem("affine-portfolio-theme-choice");
 } catch (_) {}
-theme(saved === "dark" ? "dark" : "light");
-$("theme").onclick = () =>
-  theme(root.dataset.theme === "dark" ? "light" : "dark");
+theme(saved === "light" ? "light" : "dark");
+$("theme").onclick = () => {
+  const choice = root.dataset.theme === "dark" ? "light" : "dark";
+  theme(choice);
+  try {
+    localStorage.setItem("affine-portfolio-theme-choice", choice);
+  } catch (_) {}
+};
+const compactNav = matchMedia("(max-width: 1180px)");
+document.querySelectorAll("#demo [role='tabpanel'] pre").forEach((block) => {
+  const setupLines = block.textContent.split(/\r?\n/).map((line) => line.trim())
+    .filter((line) => /^(?:(?:py -3|python3?|python3\.12) -m venv \.venv|\.\\\.venv\\Scripts\\Activate\.ps1|(?:source|\.) \.venv\/bin\/activate)$/.test(line));
+  if (!setupLines.length) return;
+  const commandBox = document.createElement("div");
+  commandBox.className = "setup-command-box";
+  const toolbar = document.createElement("div");
+  toolbar.className = "setup-copy-toolbar";
+  const label = document.createElement("span");
+  label.className = "setup-copy-label";
+  label.textContent = "Commands";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Copy";
+  button.setAttribute("aria-label", "Copy environment setup");
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  toolbar.append(label, status, button);
+  block.before(commandBox);
+  commandBox.append(toolbar, block);
+  let resetFeedback;
+  button.addEventListener("click", async () => {
+    const commands = setupLines.join("\n");
+    try {
+      await navigator.clipboard.writeText(commands);
+      status.textContent = "Copied";
+    } catch (_) {
+      const field = document.createElement("textarea");
+      field.value = commands;
+      field.className = "setup-copy-buffer";
+      toolbar.append(field);
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (_) {}
+      field.remove();
+      button.focus({ preventScroll: true });
+      status.textContent = copied ? "Copied" : "Clipboard unavailable";
+    }
+    clearTimeout(resetFeedback);
+    resetFeedback = setTimeout(() => { status.textContent = ""; }, 3000);
+  });
+});
+const siteHeader = $("nav").closest("header");
 function menu(open) {
+  open = open && compactNav.matches;
   $("nav").classList.toggle("open", open);
   $("menu").setAttribute("aria-expanded", String(open));
   $("menu").setAttribute(
@@ -27,6 +74,10 @@ function menu(open) {
   );
   $("hamburger").toggleAttribute("hidden", open);
   $("close-menu").toggleAttribute("hidden", !open);
+  $("main").inert = open;
+  $("author").inert = open;
+  $("backtop").inert = open;
+  if (open) onScroll();
 }
 $("menu").onclick = () =>
   menu($("menu").getAttribute("aria-expanded") !== "true");
@@ -34,16 +85,26 @@ document
   .querySelectorAll("#nav a")
   .forEach((link) => link.addEventListener("click", () => menu(false)));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") menu(false);
+  if (event.key === "Escape" && $("nav").classList.contains("open")) {
+    menu(false);
+    $("menu").focus();
+  }
+});
+compactNav.addEventListener("change", () => {
+  if (!compactNav.matches) menu(false);
 });
 const navLinks = [...document.querySelectorAll("#nav a")];
+const backtop = $("backtop");
+let backtopFeedback;
 const sections = navLinks.map((a) =>
   document.querySelector(a.getAttribute("href")),
 );
 function onScroll() {
+  const height = siteHeader.offsetHeight;
+  const offset = height + 20;
   let current = sections[0];
   for (const section of sections)
-    if (section.getBoundingClientRect().top <= 160) current = section;
+    if (section.getBoundingClientRect().top <= offset) current = section;
   // A short footer cannot reach the header threshold at the end of the page.
   const atBottom =
     window.scrollY > 0 &&
@@ -55,19 +116,30 @@ function onScroll() {
     if (active) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   });
-  $("backtop").hidden = window.scrollY < 450;
+  backtop.hidden = window.scrollY < 450 && !backtop.classList.contains("is-activated");
 }
 window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll);
+function measureHeader() {
+  root.style.setProperty("--affine-header-height", siteHeader.offsetHeight + "px");
+  onScroll();
+}
+window.addEventListener("resize", measureHeader);
 window.addEventListener("hashchange", onScroll);
-onScroll();
-$("backtop").onclick = () =>
+measureHeader();
+backtop.onclick = () => {
+  backtop.classList.add("is-activated");
+  clearTimeout(backtopFeedback);
+  backtopFeedback = setTimeout(() => {
+    backtop.classList.remove("is-activated");
+    onScroll();
+  }, 420);
   window.scrollTo({
     top: 0,
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "instant"
       : "smooth",
   });
+};
 const figures = window.AFFINE_FIGURES;
 let category = "All",
   filtered = figures,
